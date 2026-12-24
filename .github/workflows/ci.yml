@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run unit and index-sync tests
+        run: python -m unittest discover -s tests -v
+      - name: Smoke-test lookup CLI
+        run: |
+          python scripts/linux_lookup.py list > /dev/null
+          python scripts/linux_lookup.py find tar > /dev/null
+          python scripts/linux_lookup.py find 权限 --json > /dev/null
+          python scripts/linux_lookup.py pages 60-62
